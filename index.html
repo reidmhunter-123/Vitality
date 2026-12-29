@@ -148,6 +148,80 @@ ul.cl li::before{content:"—";position:absolute;left:0;color:var(--border);font
 .gtooltip-def{font-size:12.5px;color:rgba(246,243,238,.75);line-height:1.55}
 .disc{margin-top:52px;padding-top:16px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-muted);line-height:1.6}
 .gtooltip-hint{font-size:11px;color:rgba(246,243,238,.3);margin-top:8px;font-style:italic}
+/* Reader controls stay outside the section source used by the knowledge importer. */
+:root{--text-muted:#566257;--text-faint:#60695f}
+body,.pl,.ni{font-weight:400}
+html{scroll-padding-top:86px}
+.main{min-width:0}
+.content{margin:auto;max-width:902px;overflow-wrap:anywhere}
+.topbar{gap:12px;padding-block:9px}
+.topbar-title{font-weight:600;color:var(--accent);font-size:17px;line-height:1.2}
+.topbar button,.routes a,.drawer-close,.chapters{font:600 14px system-ui,sans-serif;border:0;cursor:pointer;color:var(--accent);background:#e4ede6;padding:10px 14px;border-radius:10px;min-height:44px}
+.topbar .hb{align-items:center;justify-content:center;background:none;padding:0;min-width:34px}
+.mobile-search,.drawer-close{display:none}
+.chapters{width:142px;max-width:32vw;text-overflow:ellipsis}
+.chapters[hidden]{display:none}
+.ph{margin-bottom:24px;border-color:#244c36}
+.pt{font-size:clamp(32px,4vw,50px);letter-spacing:-.025em}
+.pt em{color:var(--accent)}
+.pl{max-width:65ch;line-height:1.6}
+.pe,.ch>.cl,.fl,.esub,.eki,.tag,.dn,.bt th{font-size:11px;letter-spacing:.07em}
+.pe,.ch>.cl{color:#785d11;font-weight:500}
+.eb,.fld,.ccb,.tlb{font-size:16px}
+.note,.warn,.gd,.ap{font-size:15px}
+.apk{font-size:10px}
+.eh{flex-wrap:wrap;gap:8px}
+.en,.cc{border-radius:14px}
+.routes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.routes a{display:flex;gap:12px;align-items:center;text-decoration:none;border:1px solid #cbdcd0}
+.routes a:first-child,.routes a:hover{background:var(--accent);color:white}
+.ss{background:#11271c;border-radius:14px;gap:1px;overflow:hidden}
+.sb{background:#163624;border-radius:0}
+.sn{font-size:28px;color:#ffe4a3}
+.sl,.brand-sub,.nn,.sres-s,.sres-e,.gtooltip-cat,.gtooltip-hint{color:#c2cdc3}
+.sl,.brand-sub,.nn,.sres-h,.ns{font-size:10px;letter-spacing:.08em}
+.brand{padding:20px}
+.ns,.sres-h{color:#ddc388}
+.ni{color:#d2dcd5;font-size:15px;min-height:42px;padding:9px 16px}
+.ni.active{background:#214831}
+.s-search input{font-size:16px;min-height:44px}
+.s-search input::placeholder{color:#bdc4bb}
+.sres-s,.gtooltip-def{font-size:14px}
+.sres-t{font-size:16px}
+.sidebar{overscroll-behavior:contain}
+:focus-visible,.s-search input:focus-visible,.gs:focus-visible,.sres-i:focus-visible{outline:3px solid #b58d2b;outline-offset:2px}
+.en:has(.bt){overflow-x:auto!important}
+.bt{min-width:510px}
+@media(max-width:1230px){.ek{display:none}}
+@media(max-width:800px){
+ .sidebar:not(.open){visibility:hidden}
+ .mobile-search,.drawer-close{display:block}
+ .drawer-close{position:absolute;right:10px;top:10px;background:none;color:white;font-size:22px}
+ .topbar{flex-wrap:wrap;padding:6px 14px;gap:6px}
+ .topbar>div:first-child{flex:1;min-width:0}
+ .topbar-title{font-size:15px}
+ .chapters{width:106px;padding:6px}
+ .content{padding-top:22px}
+ .en{padding:18px}
+ .ni{min-height:46px}
+ .routes{display:grid;grid-template-columns:1fr 1fr}
+ .routes a{justify-content:space-between;padding-inline:10px}
+ .wg{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dc{padding:12px 4px}
+ .df{font-size:13px}
+ .bt{min-width:0}
+ .bt td,.bt th{padding:8px 5px}
+ .bt th{font-size:10px}
+}
+@media(max-width:500px){
+ .topbar-title{max-width:27vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .pt{font-size:30px}
+ .sb{padding:14px 12px}
+ .bt{table-layout:fixed}
+ .bt th:first-child,.bt th:nth-child(2){width:28%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -159,9 +233,10 @@ ul.cl li::before{content:"—";position:absolute;left:0;color:var(--border);font
   <div class="gtooltip-hint">Click or tap here for the full glossary entry</div>
 </div>
 <div class="shell">
-<nav class="sidebar" id="sb">
+<nav class="sidebar" id="sb" aria-label="Sections">
+  <button class="drawer-close" aria-label="Close sections" onclick="closeSidebar()">×</button>
   <div class="brand"><div class="brand-name">Vitality</div><div class="brand-sub">The Human Performance Index<br>Evidence-Based Longevity</div></div>
-  <div class="s-search"><input id="gSearch" type="text" placeholder="Search the index..." autocomplete="off" oninput="gSearch(this.value)" onkeydown="if(event.key==='Enter'){const f=document.querySelector('#sres .sres-i');if(f)f.click();}"><div class="sres" id="sres"></div></div>
+  <div class="s-search"><input id="gSearch" type="search" aria-label="Search the index" placeholder="Search the index..." autocomplete="off" oninput="gSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();const f=document.querySelector('#sres .sres-i');if(f)f.click();}"><div class="sres" id="sres" aria-live="polite"></div></div>
   <div class="nav">
     <div class="ns">Start Here</div>
     <div class="ni active" onclick="S('ov')"><span class="nn">00</span>Overview</div>
@@ -193,9 +268,11 @@ ul.cl li::before{content:"—";position:absolute;left:0;color:var(--border);font
 <main class="main">
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:12px">
-      <div class="hb" onclick="toggleSB()"><span></span><span></span><span></span></div>
+      <button class="hb" aria-label="Browse sections" aria-expanded="false" aria-controls="sb" onclick="toggleSB()"><span></span><span></span><span></span></button>
       <div class="topbar-title" id="tt">Overview</div>
     </div>
+    <button class="mobile-search" onclick="toggleSB(true)">Search</button>
+    <select class="chapters" aria-label="Jump to a heading" hidden></select>
     <div class="ek">
       <div class="eki"><div class="ekd s"></div>Strong Evidence</div>
       <div class="eki"><div class="ekd p"></div>Promising</div>
@@ -214,14 +291,15 @@ const titles = {ov:'Overview',pr:'The Daily Protocol',mi:'Mitochondrial Function
 const SLUGS={ov:'overview',pr:'daily-protocol',mi:'mitochondria',in:'inflammaging',is:'insulin-sensitivity',au:'autophagy',mt:'mtor',ho:'hormesis',na:'nad',sl:'sleep',hr:'hrv',mb:'microbiome',tr:'training',bm:'biomarkers',su:'supplements',co:'conflicts',gl:'glossary',src:'sources'};
 const FROM_SLUG=Object.fromEntries(Object.entries(SLUGS).map(([k,v])=>[v,k]));
 let currentId=null;
-function idFromHash(){return FROM_SLUG[decodeURIComponent(location.hash.slice(1))]||'ov';}
+function idFromHash(){try{const slug=decodeURIComponent(location.hash.slice(1));return Object.hasOwn(FROM_SLUG,slug)?FROM_SLUG[slug]:'ov';}catch{return 'ov';}}
 function show(id){
   if(!titles[id])id='ov';
   currentId=id;
   document.querySelectorAll('.ni').forEach(n=>n.classList.toggle('active',n.getAttribute('onclick')==="S('"+id+"')"));
   document.getElementById('tt').textContent=titles[id]||'';
   closeSidebar();
-  window.scrollTo(0,0);
+  hideTooltip();
+  window.scrollTo({top:0,behavior:"instant"});
   render(id);
 }
 function S(id){
@@ -232,8 +310,101 @@ function S(id){
 function onNav(){const id=idFromHash();if(id!==currentId)show(id);}
 window.addEventListener('popstate',onNav);
 window.addEventListener('hashchange',onNav);
-function toggleSB(){document.getElementById('sb').classList.toggle('open');document.getElementById('ov').classList.toggle('visible');}
-function closeSidebar(){document.getElementById('sb').classList.remove('open');document.getElementById('ov').classList.remove('visible');}
+const drawer=document.querySelector('#sb');
+const menu=document.querySelector('.hb');
+const search=document.querySelector('#gSearch');
+const chapters=document.querySelector('.chapters');
+const narrow=matchMedia('(max-width:800px)');
+let opener,linkTimer;
+function toggleSB(focusSearch=false){
+  if(!narrow.matches)return;
+  opener=document.activeElement;
+  drawer.classList.add('open');
+  document.getElementById('ov').classList.add('visible');
+  document.querySelector('main').inert=true;
+  menu.setAttribute('aria-expanded','true');
+  drawer.scrollTop=0;
+  (focusSearch?search:drawer.querySelector('button')).focus();
+}
+function closeSidebar(){
+  drawer.classList.remove('open');
+  document.getElementById('ov').classList.remove('visible');
+  document.querySelector('main').inert=false;
+  menu.setAttribute('aria-expanded','false');
+  opener?.focus({preventScroll:true});
+  opener=null;
+}
+narrow.addEventListener('change',closeSidebar);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){hideTooltip();closeSidebar();return;}
+  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches('input,select,textarea')){
+    e.preventDefault();
+    if(narrow.matches&&!drawer.classList.contains('open'))toggleSB(true);
+    search.focus();search.select();
+  }
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('.ni,.dc,.gterm,.supp-header')){
+    e.preventDefault();
+    if(e.target.matches('.gterm,.supp-header')){
+      const term=terms[e.target.dataset.tidx]||currentTerm;
+      if(term)goGloss(term.t);
+    }else e.target.click();
+  }
+});
+document.querySelectorAll('.ni').forEach(node=>{
+  node.tabIndex=0;
+  node.setAttribute('role','link');
+});
+function prepareReader(el,id){
+  const title=el.querySelector('.pt');
+  title?.setAttribute('role','heading');
+  title?.setAttribute('aria-level','1');
+  if(id==='ov'){
+    const routes=document.createElement('nav');
+    routes.className='routes';
+    routes.setAttribute('aria-label','Popular sections');
+    routes.innerHTML=[['pr','Daily protocol'],['tr','Training'],['sl','Sleep'],['gl','Glossary']]
+      .map(([key,label])=>'<a href="#'+SLUGS[key]+'">'+label+' <span aria-hidden="true">↗</span></a>').join('');
+    el.querySelector('.ph').append(routes);
+  }
+  const headings=[...el.querySelectorAll('.ch .ct')];
+  chapters.replaceChildren(new Option('Jump to…',''));
+  headings.forEach((h,i)=>{
+    h.setAttribute('role','heading');
+    h.setAttribute('aria-level','2');
+    h.tabIndex=-1;
+    chapters.add(new Option(h.textContent,String(i)));
+  });
+  chapters.hidden=headings.length<2;
+  chapters.onchange=()=>{
+    const h=headings[chapters.value];
+    if(h){h.focus({preventScroll:true});h.scrollIntoView();}
+    chapters.value='';
+  };
+  el.querySelector('#gls')?.setAttribute('aria-label','Filter glossary');
+  el.querySelectorAll('.dc').forEach(day=>{
+    day.tabIndex=0;
+    day.setAttribute('role','button');
+    day.setAttribute('aria-pressed','false');
+  });
+  drawer.querySelectorAll('.ni').forEach(n=>{
+    if(n.classList.contains('active'))n.setAttribute('aria-current','page');
+    else n.removeAttribute('aria-current');
+  });
+}
+function enableTerm(el,term){
+  el.dataset.tidx=terms.indexOf(term);
+  el.tabIndex=0;
+  el.setAttribute('role','link');
+  el.setAttribute('aria-description',term.d);
+  el.addEventListener('focus',()=>{
+    if(el.matches(':focus-visible')){
+      const box=el.getBoundingClientRect();
+      showTooltip({clientX:box.left,clientY:box.bottom},term);
+    }
+  });
+  el.addEventListener('blur',()=>{tooltipTimeout=setTimeout(hideTooltip,250);});
+}
+
 
 // ── HELPERS ──
 function ph(eyebrow,title,lead){return`<div class="ph"><div class="pe">${eyebrow}</div><div class="pt">${title}</div><div class="pl">${lead}</div></div>`;}
@@ -262,7 +433,13 @@ function render(id) {
   const el = document.getElementById('ct');
   const fn = getSection(id);
   el.innerHTML = (fn ? fn() : '<p style="color:var(--text-muted);padding:40px 0">Section coming soon.</p>') + DISCLAIMER;
-  setTimeout(()=>linkTerms(el),30);
+  prepareReader(el,id);
+  if(document.activeElement===menu||document.activeElement===search||drawer.contains(document.activeElement)){
+    el.tabIndex=-1;
+    el.focus({preventScroll:true});
+  }
+  clearTimeout(linkTimer);
+  linkTimer=setTimeout(()=>linkTerms(el),30);
 }
 
 function ov(){return ph('Vitality — The Human Performance Index','The science of living<br><em>better, longer.</em>','A structured reference for understanding the biological systems that govern health, performance, and longevity — built on peer-reviewed research, organized for anyone willing to take it seriously.')+
@@ -461,11 +638,12 @@ en(eb(`<p>Skeletal muscle is the primary depot of mitochondrial density in the b
 
 window.selDay=function(i){
   const days=window._days;
-  document.querySelectorAll('.dc').forEach((c,j)=>c.classList.toggle('active',i===j));
+  document.querySelectorAll('.dc').forEach((c,j)=>{c.classList.toggle('active',i===j);c.setAttribute('aria-pressed',String(i===j));});
   const d=days[i];
   const dd=document.getElementById('dd');
   dd.innerHTML=`<div class="eh"><div><div class="etl">${d.n} — ${d.t}</div><div class="esub">${d.g}</div></div></div><ul class="cl">${d.i.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   dd.classList.add('visible');
+  linkTerms(dd);
 };
 
 function bm(){return ph('Section 13 — Training & Measurement','Biomarkers &amp; Labs','What to measure, what it means, and how often to run it. Organized by clinical priority and evidence strength.')+
@@ -711,18 +889,22 @@ function gSearch(v){
   secs.sort((a,b)=>a.rank-b.rank);
   const gls=terms.filter(t=>t.t.toLowerCase().includes(q)).slice(0,6);
   let h='';
-  if(secs.length)h+='<div class="sres-h">Sections</div>'+secs.slice(0,8).map(s=>'<div class="sres-i" tabindex="0" data-sec="'+s.id+'"><div class="sres-t">'+esc(s.title)+'</div>'+(s.snip?'<div class="sres-s">'+esc(s.snip)+'</div>':'')+'</div>').join('');
-  if(gls.length)h+='<div class="sres-h">Glossary</div>'+gls.map(t=>'<div class="sres-i" tabindex="0" data-gterm="'+esc(t.t)+'"><div class="sres-t">'+esc(t.t)+'</div><div class="sres-s">'+esc(t.c)+'</div></div>').join('');
-  box.innerHTML=h||'<div class="sres-e">No matches</div>';
+  if(secs.length)h+='<div class="sres-h">Sections</div>'+secs.slice(0,8).map(s=>'<div class="sres-i" role="link" tabindex="0" data-sec="'+s.id+'"><div class="sres-t">'+esc(s.title)+'</div>'+(s.snip?'<div class="sres-s">'+esc(s.snip)+'</div>':'')+'</div>').join('');
+  if(gls.length)h+='<div class="sres-h">Glossary</div>'+gls.map(t=>'<div class="sres-i" role="link" tabindex="0" data-gterm="'+esc(t.t)+'"><div class="sres-t">'+esc(t.t)+'</div><div class="sres-s">'+esc(t.c)+'</div></div>').join('');
+  box.innerHTML=h||'<div class="sres-e">No matches. Try a shorter term or check the spelling.</div>';
 }
 function flashMatch(q){
   const lq=(q||'').toLowerCase();
   if(lq.length<2)return;
   setTimeout(()=>{
+    if(currentId==='tr'&&window._days){
+      const day=window._days.findIndex(d=>[d.n,d.t,d.g,...d.i].some(v=>v.toLowerCase().includes(lq)));
+      if(day>=0){selDay(day);document.querySelector('#dd').scrollIntoView({block:'center'});return;}
+    }
     const els=document.querySelectorAll('#ct .pl, #ct .etl, #ct .eb p, #ct .fv, #ct li, #ct .tlb, #ct .ccb, #ct td, #ct .cct, #ct .gd');
     for(const el of els){
       if(el.textContent.toLowerCase().includes(lq)){
-        (el.closest('.en,.cc,.tli,tr')||el).scrollIntoView({block:'center',behavior:'smooth'});
+        el.scrollIntoView({block:'center'});
         el.classList.add('hit');
         setTimeout(()=>el.classList.remove('hit'),2400);
         break;
@@ -739,6 +921,7 @@ document.getElementById('sres').addEventListener('click',e=>{
   const it=e.target.closest('.sres-i');if(!it)return;
   const q=document.getElementById('gSearch').value.trim();
   document.getElementById('sres').innerHTML='';
+  search.value='';
   if(it.dataset.sec){S(it.dataset.sec);flashMatch(q);}
   else if(it.dataset.gterm){goGloss(it.dataset.gterm);}
 });
@@ -890,6 +1073,7 @@ function showTooltip(e,termObj){
 }
 
 function hideTooltip(){
+  delete tooltip.dataset.active;
   tooltip.classList.remove('visible');
 }
 
@@ -943,6 +1127,7 @@ function linkTerms(container){
 
   const textContainers=container.querySelectorAll('.eb p,.fv,ul.cl li,.tlb,.ccb,.etl,.esub');
   textContainers.forEach(el=>{
+    if(el.querySelector(".gterm"))return;
     const seen=new Set(); // track term indices already linked
     let html=el.innerHTML;
     sortedAliases.forEach(alias=>{
@@ -966,7 +1151,8 @@ function linkTerms(container){
   container.querySelectorAll('.supp-header[data-term]').forEach(el=>{
     const termName=el.dataset.term;
     const termObj=terms.find(t=>t.t===termName||t.t.split('(')[0].trim()===termName);
-    if(!termObj)return;
+    if(!termObj||el.hasAttribute('tabindex'))return;
+    enableTerm(el,termObj);
     el.addEventListener('mouseenter',function(e){clearTimeout(tooltipTimeout);showTooltip(e,termObj);});
     el.addEventListener('mousemove',function(e){
       const tw=Math.min(300,window.innerWidth-24);
@@ -988,7 +1174,8 @@ function linkTerms(container){
   container.querySelectorAll('.gterm').forEach(el=>{
     const idx=parseInt(el.dataset.tidx);
     const termObj=terms[idx];
-    if(!termObj)return;
+    if(!termObj||el.hasAttribute('tabindex'))return;
+    enableTerm(el,termObj);
     el.addEventListener('mouseenter',function(e){clearTimeout(tooltipTimeout);showTooltip(e,termObj);});
     el.addEventListener('mousemove',function(e){
       const tw=Math.min(300,window.innerWidth-24);
@@ -1015,7 +1202,7 @@ document.addEventListener('click',function(e){
     document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
     ni.classList.add('active');
   }
-  if(!e.target.closest('.gterm'))hideTooltip();
+  if(!e.target.closest('.gterm,.supp-header'))hideTooltip();
 });
 // Re-render glossary whenever glossary section is visible
 const obs=new MutationObserver(()=>{
