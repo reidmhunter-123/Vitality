@@ -175,6 +175,12 @@ html{scroll-padding-top:86px}
 .routes{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .routes a{display:flex;gap:12px;align-items:center;text-decoration:none;border:1px solid #cbdcd0}
 .routes a:first-child,.routes a:hover{background:var(--accent);color:white}
+.coach-link,.ask-coach{align-items:center;gap:10px;min-height:44px;font:600 14px system-ui,sans-serif;text-decoration:none;border-radius:10px}
+.coach-link{display:flex;justify-content:space-between;margin:12px 14px 0;padding:10px 14px;color:#ffe4a3;background:#163624;border:1px solid #2f5a41}
+.coach-link:hover{background:#214831}
+.coach-link[hidden]{display:none}
+.ask-coach{display:inline-flex;margin-top:18px;padding:10px 14px;color:var(--accent);background:#e4ede6;border:1px solid #cbdcd0}
+.ask-coach:hover{background:var(--accent);color:white}
 .ss{background:#11271c;border-radius:14px;gap:1px;overflow:hidden}
 .sb{background:#163624;border-radius:0}
 .sn{font-size:28px;color:#ffe4a3}
@@ -236,6 +242,7 @@ html{scroll-padding-top:86px}
 <nav class="sidebar" id="sb" aria-label="Sections">
   <button class="drawer-close" aria-label="Close sections" onclick="closeSidebar()">×</button>
   <div class="brand"><div class="brand-name">Vitality</div><div class="brand-sub">The Human Performance Index<br>Evidence-Based Longevity</div></div>
+  <a class="coach-link" id="coachLink" target="_blank" rel="noopener" hidden>Open Coach <span aria-hidden="true">↗</span></a>
   <div class="s-search"><input id="gSearch" type="search" aria-label="Search the index" placeholder="Search the index..." autocomplete="off" oninput="gSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();const f=document.querySelector('#sres .sres-i');if(f)f.click();}"><div class="sres" id="sres" aria-live="polite"></div></div>
   <div class="nav">
     <div class="ns">Start Here</div>
@@ -290,6 +297,26 @@ const titles = {ov:'Overview',pr:'The Daily Protocol',mi:'Mitochondrial Function
 // ── NAVIGATION + SECTION LINKS ──
 const SLUGS={ov:'overview',pr:'daily-protocol',mi:'mitochondria',in:'inflammaging',is:'insulin-sensitivity',au:'autophagy',mt:'mtor',ho:'hormesis',na:'nad',sl:'sleep',hr:'hrv',mb:'microbiome',tr:'training',bm:'biomarkers',su:'supplements',co:'conflicts',gl:'glossary',src:'sources'};
 const FROM_SLUG=Object.fromEntries(Object.entries(SLUGS).map(([k,v])=>[v,k]));
+// Coach links stay hidden unless this browser was switched on with ?coach=on (?coach=off hides them again).
+const COACH_URL='https://vitality-coach-eight.vercel.app';
+const NO_ASK=['ov','gl','src'];
+const coachOn=(()=>{
+  const params=new URLSearchParams(location.search);
+  const choice=params.get('coach');
+  if(choice==='on'||choice==='off'){
+    try{if(choice==='on')localStorage.setItem('vitality-coach','on');else localStorage.removeItem('vitality-coach');}catch{}
+    params.delete('coach');
+    const rest=params.toString();
+    history.replaceState(history.state,'',location.pathname+(rest?'?'+rest:'')+location.hash);
+    return choice==='on';
+  }
+  try{return localStorage.getItem('vitality-coach')==='on';}catch{return false;}
+})();
+if(coachOn){
+  const link=document.getElementById('coachLink');
+  link.href=COACH_URL+'/today';
+  link.hidden=false;
+}
 let currentId=null;
 function idFromHash(){try{const slug=decodeURIComponent(location.hash.slice(1));return Object.hasOwn(FROM_SLUG,slug)?FROM_SLUG[slug]:'ov';}catch{return 'ov';}}
 function show(id){
@@ -365,6 +392,15 @@ function prepareReader(el,id){
     routes.innerHTML=[['pr','Daily protocol'],['tr','Training'],['sl','Sleep'],['gl','Glossary']]
       .map(([key,label])=>'<a href="#'+SLUGS[key]+'">'+label+' <span aria-hidden="true">↗</span></a>').join('');
     el.querySelector('.ph').append(routes);
+  }
+  if(coachOn&&SLUGS[id]&&!NO_ASK.includes(id)){
+    const ask=document.createElement('a');
+    ask.className='ask-coach';
+    ask.href=COACH_URL+'/chat?ask='+SLUGS[id];
+    ask.target='_blank';
+    ask.rel='noopener';
+    ask.innerHTML='Ask Coach about this <span aria-hidden="true">↗</span>';
+    el.querySelector('.ph')?.append(ask);
   }
   const headings=[...el.querySelectorAll('.ch .ct')];
   chapters.replaceChildren(new Option('Jump to…',''));
