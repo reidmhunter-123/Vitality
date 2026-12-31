@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vitality — The Human Performance Index</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1c4d30">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Vitality Index">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#0e110e;--paper:#f6f3ee;--border:#d6d0c6;--border-light:#e5e0d8;--accent:#1c4d30;--accent2:#2e6e48;--gold:#a8891f;--warm:#7a3718;--text:#191c19;--text-dim:#495148;--text-muted:#788077;--text-faint:#a6ada5;--surface:#ffffff;--surface2:#faf8f4;--tag-bg:#e6efe9;--tag-text:#1c4d30;--warn-bg:#fdf2ec;--warn-border:#c4713a;--note-bg:#eef5f1;--note-border:#2e6e48}
@@ -179,6 +185,9 @@ html{scroll-padding-top:86px}
 .coach-link{display:flex;justify-content:space-between;margin:12px 14px 0;padding:10px 14px;color:#ffe4a3;background:#163624;border:1px solid #2f5a41}
 .coach-link:hover{background:#214831}
 .coach-link[hidden]{display:none}
+.install-btn{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:12px 14px 0;padding:10px 14px;font:600 14px system-ui,sans-serif;color:#f6f3ee;background:#1c4d30;border:1px solid #2f6b48;border-radius:10px;cursor:pointer}
+.install-btn:hover{background:#246039}
+.install-btn[hidden]{display:none}
 .ask-coach{display:inline-flex;margin-top:18px;padding:10px 14px;color:var(--accent);background:#e4ede6;border:1px solid #cbdcd0}
 .ask-coach:hover{background:var(--accent);color:white}
 .ss{background:#11271c;border-radius:14px;gap:1px;overflow:hidden}
@@ -243,6 +252,7 @@ html{scroll-padding-top:86px}
   <button class="drawer-close" aria-label="Close sections" onclick="closeSidebar()">×</button>
   <div class="brand"><div class="brand-name">Vitality</div><div class="brand-sub">The Human Performance Index<br>Evidence-Based Longevity</div></div>
   <a class="coach-link" id="coachLink" target="_blank" rel="noopener" hidden>Open Coach <span aria-hidden="true">↗</span></a>
+  <button class="install-btn" id="installBtn" type="button" hidden>Install app <span aria-hidden="true">↓</span></button>
   <div class="s-search"><input id="gSearch" type="search" aria-label="Search the index" placeholder="Search the index..." autocomplete="off" oninput="gSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();const f=document.querySelector('#sres .sres-i');if(f)f.click();}"><div class="sres" id="sres" aria-live="polite"></div></div>
   <div class="nav">
     <div class="ns">Start Here</div>
@@ -317,6 +327,17 @@ if(coachOn){
   link.href=COACH_URL+'/today';
   link.hidden=false;
 }
+// ── INSTALL AS APP ── the button shows only when the browser says the app can be installed.
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+let installPrompt=null;
+const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.hidden=false;});
+window.addEventListener('appinstalled',()=>{installPrompt=null;installBtn.hidden=true;});
+installBtn.addEventListener('click',async()=>{
+  if(!installPrompt)return;
+  const p=installPrompt;installPrompt=null;installBtn.hidden=true;
+  await p.prompt();
+});
 let currentId=null;
 function idFromHash(){try{const slug=decodeURIComponent(location.hash.slice(1));return Object.hasOwn(FROM_SLUG,slug)?FROM_SLUG[slug]:'ov';}catch{return 'ov';}}
 function show(id){
